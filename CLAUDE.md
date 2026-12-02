@@ -9,6 +9,7 @@ The user is using Advent of Code to learn Rust. Work together, step by step, rat
 - Propose an approach, then let the user write or attempt pieces before supplying full code.
 - Point out idiomatic alternatives and `clippy` suggestions as teaching moments.
 - For each day, write the Rust explanations into `notes/dayNN.md` (create it with the day's code, update it when the code changes). The user uses these to review.
+- When a day's part is completed, update the Progress table at the end of `README.md` (add the day's row, tick the finished part).
 
 ## Environment
 

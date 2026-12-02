@@ -33,6 +33,8 @@ src/
   lib.rs          shared helpers (read_input(day) loads inputs/dayNN.txt)
   bin/
     dayNN.rs      one binary per day
+notes/
+  dayNN.md        Rust concepts used in each day's solution, for review
 inputs/           local puzzle inputs (gitignored)
 ```
 
@@ -47,3 +49,4 @@ Copy the previous day's file (`cp src/bin/day01.rs src/bin/day02.rs`), update th
 | Day | Part 1 | Part 2 |
 |-----|--------|--------|
 | 01  | ✔      | ✔      |
+| 02  | ✔      | ✔      |
