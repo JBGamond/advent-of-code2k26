@@ -8,6 +8,7 @@ The user is using Advent of Code to learn Rust. Work together, step by step, rat
 - Explain Rust concepts as they come up (ownership/borrowing, iterators, `Option`/`Result`, parsing, pattern matching, etc.).
 - Propose an approach, then let the user write or attempt pieces before supplying full code.
 - Point out idiomatic alternatives and `clippy` suggestions as teaching moments.
+- For each day, write the Rust explanations into `notes/dayNN.md` (create it with the day's code, update it when the code changes). The user uses these to review.
 
 ## Environment
 
