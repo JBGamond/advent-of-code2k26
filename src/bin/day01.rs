@@ -21,7 +21,7 @@ fn part1(input: &str) -> u64 {
 
 fn part2(input: &str) -> u64 {
     let mut ranked = count_ids(input);
-    ranked.sort_by_key(|&(_, count) | count);
+    ranked.sort_by_key(|&(_, count)| count);
 
     ranked.iter().take(3).map(|&(id, _)| id).product()
 }
