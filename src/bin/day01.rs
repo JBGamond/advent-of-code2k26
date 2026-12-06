@@ -1,4 +1,4 @@
-use advent_of_code::read_input;
+use advent_of_code::{read_input, timed};
 use std::cmp::Reverse;
 use std::collections::HashMap;
 
@@ -28,8 +28,8 @@ fn part2(input: &str) -> u64 {
 
 fn main() {
     let input = read_input(1);
-    println!("part 1: {}", part1(&input));
-    println!("part 2: {}", part2(&input));
+    timed("part 1", || part1(&input));
+    timed("part 2", || part2(&input));
 }
 
 #[cfg(test)]

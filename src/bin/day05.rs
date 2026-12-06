@@ -1,4 +1,4 @@
-use advent_of_code::read_input;
+use advent_of_code::{read_input, timed};
 use std::collections::HashSet;
 
 /// One microwave button. `A`/`B` from the puzzle are the payloads.
@@ -101,8 +101,9 @@ fn part2(input: &str) -> u64 {
 
 fn main() {
     let input = read_input(5);
-    println!("part 1: {}", part1(input.trim()));
-    println!("part 2: {}", part2(input.trim()));
+
+    timed("part 1", || part1(input.trim()));
+    timed("part 2", || part2(input.trim()));
 }
 
 #[cfg(test)]

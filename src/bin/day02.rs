@@ -1,4 +1,4 @@
-use advent_of_code::read_input;
+use advent_of_code::{read_input, timed};
 
 const COLORS: &str = "roygbv";
 
@@ -47,8 +47,8 @@ fn part2(input: &str) -> usize {
 
 fn main() {
     let input = read_input(2);
-    println!("part 1: {}", part1(input.trim()));
-    println!("part 2: {}", part2(input.trim()));
+    timed("part 1", || part1(input.trim()));
+    timed("part 2", || part2(input.trim()));
 }
 
 #[cfg(test)]

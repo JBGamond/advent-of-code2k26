@@ -1,4 +1,4 @@
-use advent_of_code::read_input;
+use advent_of_code::{read_input, timed};
 use std::collections::hash_map::Entry;
 use std::collections::{HashMap, VecDeque};
 
@@ -124,11 +124,14 @@ fn part2(input: &str, anchors: [(u32, Pos); 3], target: u32) -> Pos {
 
 fn main() {
     let input = read_input(6);
-    println!("part 1: {}", part1(input.trim()));
+
+    timed("part 1", || part1(input.trim()));
 
     let anchors = [(1, (47, 30)), (2, (29, 59)), (3, (56, 35))];
-    let (x, y) = part2(input.trim(), anchors, 2026);
-    println!("part 2: {x},{y}");
+    timed("part 2", || {
+        let (x, y) = part2(input.trim(), anchors, 2026);
+        format!("{x},{y}")
+    });
 }
 
 #[cfg(test)]

@@ -1,4 +1,4 @@
-use advent_of_code::read_input;
+use advent_of_code::{read_input, timed};
 
 /// Parse the map into a grid where `true` means a tree (`#`).
 fn parse(input: &str) -> Vec<Vec<bool>> {
@@ -67,8 +67,8 @@ fn part2(input: &str) -> usize {
 
 fn main() {
     let input = read_input(3);
-    println!("part 1: {}", part1(input.trim()));
-    println!("part 2: {}", part2(input.trim()));
+    timed("part 1", || part1(input.trim()));
+    timed("part 2", || part2(input.trim()));
 }
 
 #[cfg(test)]
