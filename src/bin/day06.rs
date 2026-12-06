@@ -41,10 +41,15 @@ fn parse(input: &str) -> Graph {
 
 fn part1(input: &str) -> u32 {
     let graph = parse(input);
-    graph
-        .keys()
-        .copied()
-        .min_by_key(|&id| distances(&graph, id).values().copied().max().unwrap())
+    let n = graph.len().isqrt() as i32;
+
+    // Two BFS (inside `local_coords`) give every light a (row, col). The
+    // farthest corner from (r, c) is reached in
+    // max(r, n-1-r) + max(c, n-1-c) hops: the centre minimises that.
+    local_coords(&graph)
+        .into_iter()
+        .min_by_key(|&(_, (r, c))| r.max(n - 1 - r) + c.max(n - 1 - c))
+        .map(|(id, _)| id)
         .unwrap()
 }
 
