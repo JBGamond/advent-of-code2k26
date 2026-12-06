@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Day 06 — BFS step by step</title>
+<style>
+  :root { --bg:#fafafa; --fg:#222; --card:#fff; --line:#ddd; --hl:#fff3b0; --new:#b8f2c4; --cur:#ffd6a5; --muted:#777; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16181d; --fg:#e6e6e6; --card:#1f2229; --line:#363a44; --hl:#4a4320; --new:#1f5a32; --cur:#6b4217; --muted:#9aa; }
+  }
+  body { font-family: system-ui, sans-serif; background:var(--bg); color:var(--fg); margin:0; padding:1.5rem; }
+  h1 { font-size:1.3rem; margin:0 0 .3rem; }
+  p.sub { margin:0 0 1rem; color:var(--muted); }
+  .wrap { display:grid; grid-template-columns: minmax(380px, 1.1fr) minmax(320px, 1fr); gap:1rem; align-items:start; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:.8rem 1rem; }
+  pre.code { margin:0; font-family: ui-monospace, monospace; font-size:.92rem; line-height:1.55; }
+  pre.code span.l { display:block; padding:0 .4rem; border-radius:4px; white-space:pre; }
+  pre.code span.l.on { background:var(--hl); outline:1px solid #e0c200; }
+  table { border-collapse:collapse; width:100%; font-family: ui-monospace, monospace; font-size:.9rem; }
+  td { padding:.25rem .4rem; border-bottom:1px solid var(--line); vertical-align:middle; }
+  td.name { width:6.5rem; font-weight:600; }
+  td.type { color:var(--muted); width:11rem; font-size:.8rem; }
+  .chip { display:inline-block; min-width:1.6rem; text-align:center; padding:.1rem .4rem; margin:.1rem .15rem .1rem 0; border:1px solid var(--line); border-radius:5px; }
+  .chip.new { background:var(--new); }
+  .chip.cur { background:var(--cur); }
+  .empty { color:var(--muted); font-style:italic; }
+  #msg { min-height:3.2rem; margin:.8rem 0; padding:.6rem .8rem; border-left:4px solid #e0c200; background:var(--card); border-radius:4px; }
+  .controls { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; margin:.8rem 0; }
+  button { font:inherit; padding:.3rem .8rem; border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:6px; cursor:pointer; }
+  button:hover { border-color:#e0c200; }
+  input[type=range] { flex:1; min-width:140px; }
+  .grid { display:grid; grid-template-columns:repeat(3, 3.6rem); gap:.4rem; margin-top:.4rem; }
+  .cell { height:3.6rem; border:1px solid var(--line); border-radius:6px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:ui-monospace, monospace; }
+  .cell small { color:var(--muted); font-size:.7rem; }
+  .cell.seen { background:var(--new); }
+  .cell.cur { background:var(--cur); outline:2px solid #e07b00; }
+  .hint { font-size:.8rem; color:var(--muted); }
+  @media (max-width:820px) { .wrap { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<h1>Day 06 — BFS, step by step</h1>
+<p class="sub">Example grid, start at light <b>7</b>. Use the buttons, the slider, or the ← / → keys.</p>
+
+<div class="controls">
+  <button id="reset">⏮ Reset</button>
+  <button id="prev">◀ Prev</button>
+  <button id="next">Next ▶</button>
+  <button id="play">▶ Play</button>
+  <input id="slider" type="range" min="0" value="0">
+  <span id="count" class="hint"></span>
+</div>
+
+<div id="msg"></div>
+
+<div class="wrap">
+  <div>
+    <div class="card"><pre class="code" id="code"></pre></div>
+  </div>
+  <div>
+    <div class="card">
+      <table id="vars"></table>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <b>The grid</b> <span class="hint">(green = in <code>dist</code>, orange = <code>current</code>; small number = distance)</span>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Adjacency list as produced by `parse` on the puzzle example.
+const graph = {
+  7:[8,5], 8:[7,6,3], 5:[7,6,2], 6:[9,8,1,5], 9:[6,2,4],
+  1:[4,6,3], 2:[5,9], 4:[1,9], 3:[1,8]
+};
+const start = 7;
+const layout = [[4,9,2],[1,6,5],[3,8,7]];
+
+const codeLines = [
+  "let mut dist = HashMap::from([(start, 0)]);",
+  "let mut queue = VecDeque::from([start]);",
+  "",
+  "while let Some(current) = queue.pop_front() {",
+  "    let d = dist[&current];",
+  "    for &n in &graph[&current] {",
+  "        if !dist.contains_key(&n) {",
+  "            dist.insert(n, d + 1);",
+  "            queue.push_back(n);",
+  "        }",
+  "    }",
+  "}",
+  "dist"
+];
+
+// ---- simulate the algorithm and record a snapshot per step ----
+const steps = [];
+let dist = new Map(), queue = [], current = null, d = null, n = null;
+function snap(line, msg, changed = null) {
+  steps.push({ line, msg, current, d, n, dist:[...dist], queue:[...queue], changed });
+}
+dist.set(start, 0);
+snap(0, `<code>dist</code> starts with only the start light at distance 0: <code>{7: 0}</code>.`, start);
+queue.push(start);
+snap(1, `<code>queue</code> starts with only the start light: <code>[7]</code>.`);
+while (queue.length) {
+  current = queue.shift(); d = null; n = null;
+  snap(3, `<code>pop_front()</code> returns <code>Some(${current})</code>. The pattern <code>Some(current)</code> matches, so a new variable <code>current</code> = ${current} is created and the queue shrinks.`);
+  d = dist.get(current);
+  snap(4, `<code>d</code> is a plain <code>u32</code> copy of <code>dist[&amp;${current}]</code> = ${d}.`);
+  for (const nb of graph[current]) {
+    n = nb;
+    snap(5, `The <code>for</code> loop gives the next neighbour of ${current}: <code>n</code> = ${n}. (The <code>&amp;n</code> pattern turns the <code>&amp;u32</code> item into a plain <code>u32</code>.)`);
+    if (!dist.has(n)) {
+      snap(6, `<code>dist.contains_key(&amp;${n})</code> is <code>false</code> → the <code>if</code> body runs.`);
+      dist.set(n, d + 1);
+      snap(7, `<code>dist.insert(${n}, ${d} + 1)</code> records distance ${d + 1} for light ${n}.`, n);
+      queue.push(n);
+      snap(8, `<code>queue.push_back(${n})</code> → light ${n} will be processed later.`, n);
+    } else {
+      snap(6, `<code>dist.contains_key(&amp;${n})</code> is <code>true</code> (already reached) → skipped.`);
+    }
+  }
+  n = null;
+  snap(11, `All neighbours of ${current} are done. Back to <code>while let</code> to pop the next light.`);
+}
+current = null; d = null; n = null;
+snap(3, `<code>pop_front()</code> returns <code>None</code> (queue empty). The pattern doesn't match, so the loop ends.`);
+snap(12, `The function returns <code>dist</code>: the distance from light ${start} to every light.`);
+
+// ---- rendering ----
+const $ = id => document.getElementById(id);
+let i = 0, timer = null;
+
+function chip(text, cls = "") { return `<span class="chip ${cls}">${text}</span>`; }
+function val(v, cls = "") { return v === null ? `<span class="empty">not in scope</span>` : chip(v, cls); }
+function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+function render() {
+  const s = steps[i];
+  $("code").innerHTML = codeLines.map((t, k) =>
+    `<span class="l ${k === s.line ? "on" : ""}">${esc(t) || " "}</span>`).join("");
+  $("msg").innerHTML = s.msg;
+
+  const distChips = s.dist.length
+    ? s.dist.map(([k, v]) => chip(`${k}: ${v}`, k === s.changed ? "new" : "")).join("")
+    : `<span class="empty">{}</span>`;
+  const queueChips = s.queue.length
+    ? s.queue.map((q, k) => chip(q, s.line === 8 && k === s.queue.length - 1 ? "new" : "")).join("")
+    : `<span class="empty">[] (empty)</span>`;
+
+  $("vars").innerHTML = `
+    <tr><td class="name">start</td><td class="type">u32</td><td>${chip(start)}</td></tr>
+    <tr><td class="name">current</td><td class="type">u32 (new each iteration)</td><td>${val(s.current, "cur")}</td></tr>
+    <tr><td class="name">d</td><td class="type">u32 (copy)</td><td>${val(s.d)}</td></tr>
+    <tr><td class="name">n</td><td class="type">u32 (copy)</td><td>${val(s.n)}</td></tr>
+    <tr><td class="name">dist</td><td class="type">HashMap&lt;u32, u32&gt;</td><td>${distChips}</td></tr>
+    <tr><td class="name">queue</td><td class="type">VecDeque&lt;u32&gt; (front → back)</td><td>${queueChips}</td></tr>`;
+
+  const dm = new Map(s.dist);
+  $("grid").innerHTML = layout.flat().map(id => {
+    const cls = id === s.current ? "cur" : dm.has(id) ? "seen" : "";
+    return `<div class="cell ${cls}">${id}<small>${dm.has(id) ? "d=" + dm.get(id) : ""}</small></div>`;
+  }).join("");
+
+  $("slider").max = steps.length - 1;
+  $("slider").value = i;
+  $("count").textContent = `step ${i + 1} / ${steps.length}`;
+}
+
+function go(k) { i = Math.max(0, Math.min(steps.length - 1, k)); render(); }
+function stop() { clearInterval(timer); timer = null; $("play").textContent = "▶ Play"; }
+
+$("next").onclick = () => { stop(); go(i + 1); };
+$("prev").onclick = () => { stop(); go(i - 1); };
+$("reset").onclick = () => { stop(); go(0); };
+$("slider").oninput = e => { stop(); go(+e.target.value); };
+$("play").onclick = () => {
+  if (timer) return stop();
+  if (i === steps.length - 1) go(0);
+  $("play").textContent = "⏸ Pause";
+  timer = setInterval(() => { if (i >= steps.length - 1) stop(); else go(i + 1); }, 1100);
+};
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") { stop(); go(i + 1); }
+  if (e.key === "ArrowLeft") { stop(); go(i - 1); }
+});
+render();
+</script>
+</body>
+</html>
