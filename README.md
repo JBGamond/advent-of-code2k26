@@ -54,3 +54,4 @@ Copy the previous day's file (`cp src/bin/day01.rs src/bin/day02.rs`), update th
 | 04  | ✔      | ✔      |
 | 05  | ✔      | ✔      |
 | 06  | ✔      | ✔      |
+| 07  | ✔      | ✔      |
