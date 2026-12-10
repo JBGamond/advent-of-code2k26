@@ -124,7 +124,9 @@ fn locate(input: &str, target: &str) -> Pos {
         for (i, row) in rows.iter_mut().enumerate() {
             let factor = row[col];
             if i != pivot_row && factor.abs() > EPS {
-                row.iter_mut().zip(&pivot).for_each(|(v, pv)| *v -= factor * pv);
+                row.iter_mut()
+                    .zip(&pivot)
+                    .for_each(|(v, pv)| *v -= factor * pv);
             }
         }
         pivot_row += 1;
@@ -135,10 +137,7 @@ fn locate(input: &str, target: &str) -> Pos {
         .get(target)
         .unwrap_or_else(|| panic!("{target} is not in the instructions"));
     rows.iter()
-        .find(|row| {
-            (row[t] - 1.0).abs() < EPS
-                && (0..n).all(|j| j == t || row[j].abs() < EPS)
-        })
+        .find(|row| (row[t] - 1.0).abs() < EPS && (0..n).all(|j| j == t || row[j].abs() < EPS))
         .map(|row| (row[n].round() as i64, row[n + 1].round() as i64))
         .unwrap_or_else(|| panic!("{target} is not uniquely determined"))
 }
